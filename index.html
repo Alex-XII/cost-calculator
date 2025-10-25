@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Калькулятор затрат процесса</title>
+  <meta name="description" content="Онлайн-калькулятор для расчёта производственной/проектной себестоимости с разложением по статьям." />
+  <link rel="icon" href="assets/icon.svg">
+  <!-- Быстрый стиль через Tailwind CDN (опционально). Для оффлайн-режима можно заменить на обычный CSS. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Небольшие доработки поверх Tailwind */
+    .number-input::-webkit-outer-spin-button,
+    .number-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .number-input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+  <header class="bg-white border-b sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center gap-3">
+      <img src="assets/icon.svg" alt="icon" class="w-8 h-8">
+      <h1 class="text-xl font-bold">Калькулятор затрат процесса</h1>
+      <span class="ml-auto text-xs text-gray-500">v1.0</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- ЛЕВАЯ КОЛОНКА: Ввод параметров -->
+    <section class="bg-white rounded-2xl shadow p-4 md:p-6 space-y-4">
+      <h2 class="text-lg font-semibold">Параметры</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="block">
+          <span class="text-sm text-gray-600">Ставка, ₽/час</span>
+          <input id="rate" type="number" step="0.01" class="number-input mt-1 w-full border rounded-lg p-2" value="1200" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-gray-600">Время, часов</span>
+          <input id="hours" type="number" step="0.1" class="number-input mt-1 w-full border rounded-lg p-2" value="2" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-gray-600">Материалы, ₽</span>
+          <input id="materials" type="number" step="0.01" class="number-input mt-1 w-full border rounded-lg p-2" value="500" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-gray-600">Накладные, %</span>
+          <input id="overhead" type="number" step="0.1" class="number-input mt-1 w-full border rounded-lg p-2" value="15" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-gray-600">Маржа (прибыль), %</span>
+          <input id="margin" type="number" step="0.1" class="number-input mt-1 w-full border rounded-lg p-2" value="10" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-gray-600">Налог, %</span>
+          <input id="tax" type="number" step="0.1" class="number-input mt-1 w-full border rounded-lg p-2" value="0" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-gray-600">Скидка, %</span>
+          <input id="discount" type="number" step="0.1" class="number-input mt-1 w-full border rounded-lg p-2" value="0" />
+        </label>
+
+        <label class="block">
+          <span class="text-sm text-gray-600">Количество, шт</span>
+          <input id="qty" type="number" step="1" class="number-input mt-1 w-full border rounded-lg p-2" value="1" />
+        </label>
+      </div>
+
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button id="calc" class="px-4 py-2 rounded-xl bg-black text-white">Рассчитать</button>
+        <button id="reset" class="px-4 py-2 rounded-xl border">Сброс</button>
+        <button id="share" class="px-4 py-2 rounded-xl border">Поделиться ссылкой</button>
+      </div>
+    </section>
+
+    <!-- ПРАВАЯ КОЛОНКА: Результаты -->
+    <section class="bg-white rounded-2xl shadow p-4 md:p-6 space-y-4">
+      <h2 class="text-lg font-semibold">Результаты</h2>
+
+      <div class="grid grid-cols-1 gap-3">
+        <div class="rounded-xl bg-gray-100 p-4">
+          <div class="text-sm text-gray-600">Итого за единицу, ₽</div>
+          <div id="totalPerUnit" class="text-3xl font-semibold">0</div>
+        </div>
+        <div class="rounded-xl bg-gray-100 p-4">
+          <div class="text-sm text-gray-600">Итого за партию, ₽</div>
+          <div id="totalAll" class="text-3xl font-semibold">0</div>
+        </div>
+      </div>
+
+      <div class="border-t pt-4">
+        <h3 class="font-medium mb-2">Разложение по статьям</h3>
+        <ul id="breakdown" class="space-y-1 text-sm">
+          <!-- наполняется скриптом -->
+        </ul>
+      </div>
+
+      <div class="border-t pt-4">
+        <h3 class="font-medium mb-2">Экспорт</h3>
+        <div class="flex flex-wrap gap-3">
+          <button id="exportJson" class="px-4 py-2 rounded-xl border">JSON</button>
+          <button id="exportCSV" class="px-4 py-2 rounded-xl border">CSV</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 py-10 text-xs text-gray-500">
+    <p>Сделано как шаблон GitHub Pages. Изменяйте формулы в <code>script.js</code> под ваши нужды.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
